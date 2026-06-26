@@ -1,6 +1,10 @@
 import type { ShopifyData, TikTokData } from './types'
 
-const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:4000'
+const isServer = typeof window === 'undefined'
+const API_BASE = isServer
+  ? (process.env.VITE_API_URL || 'http://mock-api:4000')
+  : (import.meta.env.VITE_API_URL || 'http://localhost:4000')
+
 
 /**
  * Fetches Shopify inventory data.

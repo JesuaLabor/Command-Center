@@ -13,11 +13,12 @@ FROM node:20-alpine AS runner
 
 WORKDIR /app
 
-# Install a minimal static server
-RUN npm install -g serve
+ENV NODE_ENV=production
 
-COPY --from=builder /app/dist ./dist
+# Copy built application and dependencies to run the preview server
+COPY --from=builder /app ./
 
 EXPOSE 3000
 
-CMD ["serve", "-s", "dist", "-l", "3000"]
+CMD ["npm", "run", "preview", "--", "--port", "3000", "--host"]
+

@@ -2,9 +2,11 @@ import React, { Suspense, useState } from 'react'
 import { createFileRoute, defer, Await, useRouter } from '@tanstack/react-router'
 import { fetchShopifyData, fetchTikTokData } from '#/lib/api'
 import type { TikTokData } from '#/lib/types'
-import { ShopifyPanel } from '../components/dashboard/ShopifyPanel'
-import { TikTokPanel } from '../components/dashboard/TikTokPanel'
-import { SkeletonPanel } from '../components/dashboard/SkeletonPanel'
+import { SalesOverviewCard } from '../components/dashboard/SalesOverviewCard'
+import { RevenueSourceCard } from '../components/dashboard/RevenueSourceCard'
+import { SalesTrendsCard } from '../components/dashboard/SalesTrendsCard'
+import { SalesInsightsCard } from '../components/dashboard/SalesInsightsCard'
+import { RecentTransactionsTable } from '../components/dashboard/RecentTransactionsTable'
 import { ErrorPanel } from '../components/dashboard/ErrorPanel'
 
 // ---------------------------------------------------------------------------
@@ -83,6 +85,23 @@ class TikTokErrorBoundary extends React.Component<EBProps, EBState> {
 }
 
 // ---------------------------------------------------------------------------
+// Skeleton for the mid-row while TikTok resolves
+// ---------------------------------------------------------------------------
+
+function MidRowSkeleton() {
+  return (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      {[0, 1, 2].map((i) => (
+        <div
+          key={i}
+          className="h-56 rounded-2xl border border-black/5 bg-white shadow-sm animate-pulse"
+        />
+      ))}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
 // Dashboard page
 // ---------------------------------------------------------------------------
 
@@ -103,36 +122,27 @@ function DashboardPage() {
   }
 
   return (
-    <div className="space-y-5">
-      {/* Page heading */}
-      <div>
-        <h1 className="text-xl font-bold text-slate-100">
-          Inventory &amp; Alerts Command Center
-        </h1>
-        <p className="mt-1 text-sm text-slate-400">
-          Real-time inventory status from Shopify · TikTok Shop alerts streamed independently
-        </p>
-      </div>
-
-      {/* Shopify panel — renders immediately (~200ms, awaited in loader) */}
-      <ShopifyPanel data={shopify} />
-
-      {/*
-       * TikTok panel — streamed asynchronously via React 19 Suspense + <Await>.
-       * Shows a skeleton while the deferred promise is pending.
-       * If the promise rejects, TikTokErrorBoundary shows an inline error + Retry.
-       * Shopify is completely independent — no TikTok failure can affect it.
-       */}
+    <div className="space-y-5 max-w-[1200px]">
+      {/* ---- Sales Overview hero card ---- */}
       <TikTokErrorBoundary onRetry={handleTikTokRetry} retryKey={retryKey}>
-        <Suspense fallback={<SkeletonPanel label="TikTok" rows={5} />}>
-          <Await
-            promise={tiktok}
-            fallback={<SkeletonPanel label="TikTok" rows={5} />}
-          >
-            {(data: TikTokData) => <TikTokPanel data={data} />}
+        <Suspense fallback={<SalesOverviewCard shopify={shopify} />}>
+          <Await promise={tiktok}>
+            {(tikTokData: TikTokData) => (
+              <SalesOverviewCard shopify={shopify} tiktok={tikTokData} />
+            )}
           </Await>
         </Suspense>
       </TikTokErrorBoundary>
+
+      {/* ---- Mid row: Revenue Source · Sales Trends · Sales Insights ---- */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <RevenueSourceCard shopify={shopify} />
+        <SalesTrendsCard />
+        <SalesInsightsCard />
+      </div>
+
+      {/* ---- Recent Transactions ---- */}
+      <RecentTransactionsTable products={shopify.products} />
     </div>
   )
 }

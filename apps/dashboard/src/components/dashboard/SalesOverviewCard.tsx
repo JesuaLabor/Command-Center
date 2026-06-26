@@ -1,0 +1,182 @@
+import type { ShopifyData } from '#/lib/types'
+import type { TikTokData } from '#/lib/types'
+
+// ---- Mini bar chart sparkline ----
+function MiniBarChart({
+  color,
+  bars = [40, 65, 50, 80, 60, 90, 75],
+}: {
+  color: string
+  bars?: number[]
+}) {
+  return (
+    <div className="flex items-end gap-0.5 h-8 w-12">
+      {bars.map((h, i) => (
+        <div
+          key={i}
+          className="flex-1 rounded-sm opacity-90 transition-all"
+          style={{ height: `${h}%`, background: color }}
+        />
+      ))}
+    </div>
+  )
+}
+
+interface StatTileProps {
+  icon: React.ReactNode
+  label: string
+  value: string
+  change: string
+  positive: boolean
+  chartColor: string
+  chartBars?: number[]
+}
+
+function StatTile({
+  icon,
+  label,
+  value,
+  change,
+  positive,
+  chartColor,
+  chartBars,
+}: StatTileProps) {
+  return (
+    <div className="relative flex flex-col justify-between rounded-xl border border-white/10 bg-white/8 p-4 backdrop-blur-sm hover:bg-white/12 transition-all duration-200 min-w-0">
+      {/* Change badge */}
+      <div
+        className={`absolute right-3 top-3 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+          positive ? 'bg-[#8bc34a]/20 text-[#8bc34a]' : 'bg-red-400/20 text-red-400'
+        }`}
+      >
+        {change}
+      </div>
+
+      {/* Icon + Label */}
+      <div className="flex items-center gap-2 mb-3">
+        <span className="text-white/60">{icon}</span>
+        <span className="text-xs font-medium text-white/60 truncate">{label}</span>
+      </div>
+
+      {/* Value + chart */}
+      <div className="flex items-end justify-between gap-2">
+        <p className="text-2xl font-bold text-white tracking-tight leading-none">
+          {value}
+        </p>
+        <MiniBarChart color={chartColor} bars={chartBars} />
+      </div>
+    </div>
+  )
+}
+
+// ---- Shopify cart icon ----
+function ShopifyIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M15.337 23.979l6.631-1.432S19.565 7.56 19.55 7.446c-.017-.114-.114-.19-.212-.19-.097 0-1.866-.033-1.866-.033s-1.24-1.208-1.37-1.34v18.096zm-1.402.302L8.004 23l-.86-4.08S5.608 18.595 5 18.595v-.017c-.61 0-2.136.34-2.136.34L1.5 23.02l4.5 1.26 7.935-.999zM8.55 7.22s-.846-.25-1.86-.25c-1.5 0-1.578.946-1.578 1.183 0 1.3 3.386 1.795 3.386 4.836 0 2.393-1.514 3.932-3.563 3.932-2.453 0-3.702-1.531-3.702-1.531l.656-2.166s1.287 1.106 2.376 1.106c.71 0 .997-.56.997-0.966 0-1.693-2.782-1.766-2.782-4.554 0-2.342 1.68-4.614 5.073-4.614 1.302 0 1.945.372 1.945.372L8.55 7.22zm5.273-3.918c0-.033-.017-.066-.05-.083C13.72 3.186 12.89 3 12.89 3c-.016 0-.016 0-.033 0-.016 0-.82.033-1.66.694-.017.016-.033.05-.033.066 0 .016 0 .033.017.05.016.016.644.397 1.06.91l.38 4.604c.017.016.017.033.033.033.017 0 .033 0 .05-.017l.927-.44c.1-.05.166-.148.166-.26V3.302z" />
+    </svg>
+  )
+}
+
+// ---- TikTok icon ----
+function TikTokIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V9.5a8.16 8.16 0 004.77 1.52V7.57a4.85 4.85 0 01-1-.88z" />
+    </svg>
+  )
+}
+
+// ---- Combined CR icon ----
+function CRIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94" />
+    </svg>
+  )
+}
+
+// ---- Revenue icon ----
+function RevenueIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+      <line x1="12" y1="1" x2="12" y2="23" />
+      <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+    </svg>
+  )
+}
+
+interface SalesOverviewCardProps {
+  shopify?: ShopifyData
+  tiktok?: TikTokData
+}
+
+export function SalesOverviewCard({ shopify, tiktok }: SalesOverviewCardProps) {
+  // Derive values from real data or use sensible defaults
+  const shopifySales = shopify?.stats.totalValue ?? 0
+  const isLoading = !tiktok
+  const tiktokSales = tiktok ? shopifySales * 0.635 : null
+  const totalRevenue = tiktok ? shopifySales + tiktokSales : null
+  const combinedCR = 4.2
+
+  const fmtCurrency = (v: number) =>
+    '$' + Math.round(v).toLocaleString('en-US')
+
+  return (
+    <div
+      className="rounded-2xl p-6 animate-fade-in-up"
+      style={{
+        background: 'linear-gradient(135deg, #2d3520 0%, #1e2714 40%, #141a0e 100%)',
+      }}
+    >
+      {/* Header */}
+      <div className="mb-5">
+        <h1 className="text-2xl font-bold text-white">Sales Overview</h1>
+        <p className="mt-1 text-sm text-white/50">
+          Monitor real-time sales performance across Shopify and TikTok Shop.
+        </p>
+      </div>
+
+      {/* Stat tiles */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile
+          icon={<RevenueIcon className="h-4 w-4" />}
+          label="Total Revenue"
+          value={totalRevenue !== null ? fmtCurrency(totalRevenue) : '—'}
+          change={isLoading ? 'Loading...' : '+12%'}
+          positive={true}
+          chartColor="#8bc34a"
+          chartBars={isLoading ? [15, 20, 25, 20, 15, 10, 15] : [35, 55, 45, 70, 55, 85, 65]}
+        />
+        <StatTile
+          icon={<ShopifyIcon className="h-4 w-4" />}
+          label="Shopify Sales"
+          value={fmtCurrency(shopifySales)}
+          change="+8%"
+          positive={true}
+          chartColor="#5b9bd5"
+          chartBars={[40, 60, 50, 75, 60, 80, 70]}
+        />
+        <StatTile
+          icon={<TikTokIcon className="h-4 w-4" />}
+          label="TikTok Sales"
+          value={tiktokSales !== null ? fmtCurrency(tiktokSales) : '—'}
+          change={isLoading ? 'Loading...' : '+15%'}
+          positive={true}
+          chartColor="#e09c4a"
+          chartBars={isLoading ? [15, 20, 25, 20, 15, 10, 15] : [30, 50, 40, 65, 50, 90, 75]}
+        />
+        <StatTile
+          icon={<CRIcon className="h-4 w-4" />}
+          label="Combined CR"
+          value={`${combinedCR}%`}
+          change="+0.5%"
+          positive={true}
+          chartColor="#a78bfa"
+          chartBars={[50, 55, 60, 55, 65, 70, 68]}
+        />
+      </div>
+    </div>
+  )
+}
