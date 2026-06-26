@@ -1,0 +1,28 @@
+services:
+  mock-api:
+    build:
+      context: ./apps/mock-api
+      dockerfile: Dockerfile
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: ./apps/dashboard
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - VITE_API_URL=http://mock-api:4000
+    depends_on:
+      mock-api:
+        condition: service_healthy
+    restart: unless-stopped
