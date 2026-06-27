@@ -2,6 +2,7 @@ import React, { Suspense, useState } from 'react'
 import { createFileRoute, defer, Await, useRouter } from '@tanstack/react-router'
 import { fetchTikTokData, fetchShopifyData } from '#/lib/api'
 import type { TikTokAlert, TikTokData, AlertSeverity, AlertType, ShopifyData, ShopifyProduct, ProductStatus } from '#/lib/types'
+import { useNotifications } from '#/context/NotificationContext'
 import { cn } from '#/lib/utils'
 import {
   Zap,
@@ -159,6 +160,7 @@ function StatCard({
 function AlertCard({ alert }: { alert: TikTokAlert }) {
   const config = severityConfig[alert.severity]
   const Icon = config.icon
+  const { acknowledgeAlert } = useNotifications()
 
   return (
     <div
@@ -201,11 +203,19 @@ function AlertCard({ alert }: { alert: TikTokAlert }) {
             >
               {typeLabels[alert.type]}
             </span>
-            {alert.acknowledged && (
+            {alert.acknowledged ? (
               <span className="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-gray-50 px-2.5 py-0.5 text-xs font-medium text-gray-400">
                 <CheckCheck className="h-3 w-3" />
                 Acknowledged
               </span>
+            ) : (
+              <button
+                onClick={() => acknowledgeAlert(alert.id)}
+                className="inline-flex items-center gap-1 rounded-full border border-green-200 bg-green-50 hover:bg-green-100 transition-colors px-2.5 py-0.5 text-xs font-semibold text-green-700 cursor-pointer"
+              >
+                <CheckCheck className="h-3 w-3" />
+                Acknowledge
+              </button>
             )}
             <span className="ml-auto flex items-center gap-1 text-xs text-gray-400">
               <Clock className="h-3 w-3" />
@@ -614,15 +624,21 @@ type SortKey = 'name' | 'price' | 'stock' | 'status'
 
 function TikTokShopContent({
   shopifyData,
-  tiktokData,
   onRefresh,
 }: {
   shopifyData: ShopifyData
-  tiktokData: TikTokData
   onRefresh: () => void
 }) {
-  const { stats: alertsStats, alerts } = tiktokData
+  const { alerts, acknowledgeAll } = useNotifications()
   const { stats: shopifyStats, products } = shopifyData
+
+  const alertsStats = {
+    totalAlerts: alerts.length,
+    critical: alerts.filter((a) => a.severity === 'critical').length,
+    warning: alerts.filter((a) => a.severity === 'warning').length,
+    info: alerts.filter((a) => a.severity === 'info').length,
+    unacknowledged: alerts.filter((a) => !a.acknowledged).length,
+  }
 
   const [activeTab, setActiveTab] = useState<'inventory' | 'alerts'>('inventory')
 
@@ -1144,6 +1160,17 @@ function TikTokShopContent({
                 ))}
               </div>
 
+              {/* Mark all read */}
+              {alertsStats.unacknowledged > 0 && (
+                <button
+                  onClick={() => acknowledgeAll()}
+                  className="rounded-full border border-[#8bc34a]/30 bg-[#8bc34a]/10 hover:bg-[#8bc34a]/20 px-3 py-1 text-xs font-semibold text-[#5a9e1a] transition-all cursor-pointer flex items-center gap-1"
+                >
+                  <CheckCheck className="h-3.5 w-3.5" />
+                  Mark all read
+                </button>
+              )}
+
               {/* Result count */}
               <span className="ml-auto text-xs text-gray-400">
                 {filteredAlerts.length} of {alerts.length} alerts
@@ -1208,10 +1235,9 @@ function TikTokShopPage() {
     <TikTokErrorBoundary onRetry={handleRetry} retryKey={retryKey}>
       <Suspense fallback={<TikTokSkeleton />}>
         <Await promise={Promise.all([shopify, tiktok])} fallback={<TikTokSkeleton />}>
-          {([resolvedShopify, resolvedTikTok]: [ShopifyData, TikTokData]) => (
+          {([resolvedShopify, _resolvedTikTok]: [ShopifyData, TikTokData]) => (
             <TikTokShopContent
               shopifyData={resolvedShopify}
-              tiktokData={resolvedTikTok}
               onRefresh={handleRetry}
             />
           )}

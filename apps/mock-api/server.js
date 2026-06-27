@@ -223,15 +223,47 @@ app.get("/tiktok_data", (req, res) => {
     });
   }
 
+  const currentStats = {
+    totalAlerts: tiktokAlerts.length,
+    critical: tiktokAlerts.filter((a) => a.severity === "critical").length,
+    warning: tiktokAlerts.filter((a) => a.severity === "warning").length,
+    info: tiktokAlerts.filter((a) => a.severity === "info").length,
+    unacknowledged: tiktokAlerts.filter((a) => !a.acknowledged).length,
+  };
+
   // Slow path: resolve after 5 seconds
   setTimeout(() => {
     res.json({
       source: "tiktok",
       fetchedAt: new Date().toISOString(),
-      stats: tiktokStats,
+      stats: currentStats,
       alerts: tiktokAlerts,
     });
   }, 5000);
+});
+
+/**
+ * POST /tiktok_data/acknowledge/:id
+ */
+app.post("/tiktok_data/acknowledge/:id", (req, res) => {
+  const { id } = req.params;
+  const alert = tiktokAlerts.find((a) => a.id === id);
+  if (alert) {
+    alert.acknowledged = true;
+    res.json({ success: true, alert });
+  } else {
+    res.status(404).json({ error: "Alert not found" });
+  }
+});
+
+/**
+ * POST /tiktok_data/acknowledge_all
+ */
+app.post("/tiktok_data/acknowledge_all", (req, res) => {
+  tiktokAlerts.forEach((a) => {
+    a.acknowledged = true;
+  });
+  res.json({ success: true });
 });
 
 // Health check

@@ -10,6 +10,7 @@ import { TanStackDevtools } from '@tanstack/react-devtools'
 import { Sidebar } from '../components/dashboard/Sidebar'
 import { TopHeader } from '../components/dashboard/TopHeader'
 import { ErrorPanel } from '../components/dashboard/ErrorPanel'
+import { NotificationProvider } from '../context/NotificationContext'
 
 import appCss from '../styles.css?url'
 
@@ -29,7 +30,8 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <NotificationProvider>
+      <html lang="en">
       <head>
         <HeadContent />
       </head>
@@ -55,6 +57,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
+    </NotificationProvider>
   )
 }
 
