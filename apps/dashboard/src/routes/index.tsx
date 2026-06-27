@@ -48,7 +48,12 @@ export const Route = createFileRoute('/')({
 // ---------------------------------------------------------------------------
 
 interface EBState { hasError: boolean; error: Error | null }
-interface EBProps { children: React.ReactNode; onRetry: () => void; retryKey: number }
+interface EBProps {
+  children: React.ReactNode
+  onRetry: () => void
+  retryKey: number
+  fallback?: React.ReactNode
+}
 
 class TikTokErrorBoundary extends React.Component<EBProps, EBState> {
   constructor(props: EBProps) {
@@ -69,6 +74,9 @@ class TikTokErrorBoundary extends React.Component<EBProps, EBState> {
 
   render() {
     if (this.state.hasError) {
+      if (this.props.fallback) {
+        return this.props.fallback
+      }
       return (
         <ErrorPanel
           title="TikTok data unavailable"
@@ -124,7 +132,17 @@ function DashboardPage() {
   return (
     <div className="space-y-5 max-w-[1200px]">
       {/* ---- Sales Overview hero card ---- */}
-      <TikTokErrorBoundary onRetry={handleTikTokRetry} retryKey={retryKey}>
+      <TikTokErrorBoundary
+        onRetry={handleTikTokRetry}
+        retryKey={retryKey}
+        fallback={
+          <SalesOverviewCard
+            shopify={shopify}
+            tiktokError={new Error('TikTok API error')}
+            onTikTokRetry={handleTikTokRetry}
+          />
+        }
+      >
         <Suspense fallback={<SalesOverviewCard shopify={shopify} />}>
           <Await promise={tiktok}>
             {(tikTokData: TikTokData) => (

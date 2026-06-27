@@ -630,12 +630,30 @@ function PerformancePage() {
         {/* Deferred TikTok alert performance */}
         <Suspense
           fallback={
-            <div className="rounded-2xl border border-black/5 bg-white p-5 shadow-sm">
-              <div className="h-4 w-32 rounded-md bg-gray-100 animate-pulse mb-4" />
-              <div className="space-y-3">
+            <div className="rounded-2xl border border-black/5 bg-white p-5 shadow-sm space-y-4 animate-pulse">
+              {/* Header placeholder */}
+              <div className="flex items-center justify-between mb-4">
+                <div className="h-5 w-32 bg-gray-200/60 rounded" />
+                <div className="h-5 w-5 bg-gray-200/40 rounded-full" />
+              </div>
+              
+              {/* Progress bars placeholders */}
+              <div className="space-y-4">
                 {[0, 1, 2].map((i) => (
-                  <div key={i} className="h-8 rounded-lg bg-gray-100 animate-pulse" />
+                  <div key={i} className="space-y-2">
+                    <div className="flex justify-between items-center">
+                      <div className="h-3 w-28 bg-gray-200/50 rounded" />
+                      <div className="h-3 w-8 bg-gray-200/60 rounded" />
+                    </div>
+                    <div className="h-2 w-full bg-gray-100 rounded-full" />
+                  </div>
                 ))}
+              </div>
+
+              {/* Bottom stats grid placeholder */}
+              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-gray-100">
+                <div className="h-14 bg-gray-50 rounded-xl" />
+                <div className="h-14 bg-gray-50 rounded-xl" />
               </div>
             </div>
           }

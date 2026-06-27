@@ -1,3 +1,5 @@
+import React from 'react'
+import { RefreshCw } from 'lucide-react'
 import type { ShopifyData } from '#/lib/types'
 import type { TikTokData } from '#/lib/types'
 
@@ -10,7 +12,7 @@ function MiniBarChart({
   bars?: number[]
 }) {
   return (
-    <div className="flex items-end gap-0.5 h-8 w-12">
+    <div className="flex items-end gap-0.5 h-8 w-12 animate-fade-in-up">
       {bars.map((h, i) => (
         <div
           key={i}
@@ -25,8 +27,8 @@ function MiniBarChart({
 interface StatTileProps {
   icon: React.ReactNode
   label: string
-  value: string
-  change: string
+  value: React.ReactNode
+  change: React.ReactNode
   positive: boolean
   chartColor: string
   chartBars?: number[]
@@ -42,7 +44,7 @@ function StatTile({
   chartBars,
 }: StatTileProps) {
   return (
-    <div className="relative flex flex-col justify-between rounded-xl border border-white/10 bg-white/8 p-4 backdrop-blur-sm hover:bg-white/12 transition-all duration-200 min-w-0">
+    <div className="relative flex flex-col justify-between rounded-xl border border-white/10 bg-white/8 p-4 backdrop-blur-sm hover:bg-white/12 transition-all duration-200 min-w-0 animate-fade-in-up">
       {/* Change badge */}
       <div
         className={`absolute right-3 top-3 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
@@ -60,9 +62,9 @@ function StatTile({
 
       {/* Value + chart */}
       <div className="flex items-end justify-between gap-2">
-        <p className="text-2xl font-bold text-white tracking-tight leading-none">
+        <div className="text-2xl font-bold text-white tracking-tight leading-none">
           {value}
-        </p>
+        </div>
         <MiniBarChart color={chartColor} bars={chartBars} />
       </div>
     </div>
@@ -108,20 +110,110 @@ function RevenueIcon({ className }: { className?: string }) {
 }
 
 interface SalesOverviewCardProps {
-  shopify?: ShopifyData
+  shopify: ShopifyData
   tiktok?: TikTokData
+  tiktokError?: Error | null
+  onTikTokRetry?: () => void
 }
 
-export function SalesOverviewCard({ shopify, tiktok }: SalesOverviewCardProps) {
-  // Derive values from real data or use sensible defaults
-  const shopifySales = shopify?.stats.totalValue ?? 0
-  const isLoading = !tiktok
-  const tiktokSales = tiktok ? shopifySales * 0.635 : null
-  const totalRevenue = tiktok ? shopifySales + tiktokSales : null
+export function SalesOverviewCard({
+  shopify,
+  tiktok,
+  tiktokError,
+  onTikTokRetry,
+}: SalesOverviewCardProps) {
+  const shopifySales = shopify.stats.totalValue
   const combinedCR = 4.2
 
   const fmtCurrency = (v: number) =>
     '$' + Math.round(v).toLocaleString('en-US')
+
+  const isLoading = !tiktok && !tiktokError
+
+  // 1. Total Revenue setup
+  let totalRevenueValue: React.ReactNode = null
+  let totalRevenueChange: React.ReactNode = null
+  let totalRevenueBars = [35, 55, 45, 70, 55, 85, 65]
+  let totalRevenueColor = "#8bc34a"
+
+  if (isLoading) {
+    totalRevenueValue = <div className="h-6 w-24 bg-white/20 animate-pulse rounded" />
+    totalRevenueChange = <div className="h-3.5 w-10 bg-white/15 animate-pulse rounded-full" />
+    totalRevenueBars = [15, 20, 25, 20, 15, 10, 15]
+  } else if (tiktokError) {
+    totalRevenueValue = fmtCurrency(shopifySales)
+    totalRevenueChange = <span className="text-amber-400 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-full text-[10px] select-none">Shopify Only</span>
+    totalRevenueBars = [40, 60, 50, 75, 60, 80, 70]
+  } else if (tiktok) {
+    const tiktokSales = shopifySales * 0.635
+    const totalRevenue = shopifySales + tiktokSales
+    totalRevenueValue = fmtCurrency(totalRevenue)
+    totalRevenueChange = "+12%"
+  }
+
+  // 2. TikTok Sales setup
+  let tiktokSalesValue: React.ReactNode = null
+  let tiktokSalesChange: React.ReactNode = null
+  let tiktokSalesBars = [30, 50, 40, 65, 50, 90, 75]
+  let tiktokSalesColor = "#e09c4a"
+  let tiktokSalesPositive = true
+
+  if (isLoading) {
+    tiktokSalesValue = <div className="h-6 w-24 bg-white/20 animate-pulse rounded" />
+    tiktokSalesChange = <div className="h-3.5 w-10 bg-white/15 animate-pulse rounded-full" />
+    tiktokSalesBars = [15, 20, 25, 20, 15, 10, 15]
+  } else if (tiktokError) {
+    tiktokSalesValue = <span className="text-red-400 text-xl font-bold select-none">Offline</span>
+    tiktokSalesChange = onTikTokRetry ? (
+      <button
+        onClick={onTikTokRetry}
+        className="flex items-center gap-1 hover:text-white transition-colors bg-red-400/20 text-red-300 hover:bg-red-400/30 px-2.5 py-0.5 rounded-full text-[10px] cursor-pointer"
+      >
+        <RefreshCw className="h-2.5 w-2.5" /> Retry
+      </button>
+    ) : (
+      'Offline'
+    )
+    tiktokSalesBars = [0, 0, 0, 0, 0, 0, 0]
+    tiktokSalesPositive = false
+  } else if (tiktok) {
+    const tiktokSales = shopifySales * 0.635
+    tiktokSalesValue = fmtCurrency(tiktokSales)
+    tiktokSalesChange = "+15%"
+  }
+
+  // 3. Shopify Sales setup
+  let shopifySalesValue: React.ReactNode = null
+  let shopifySalesChange: React.ReactNode = null
+  let shopifySalesBars = [40, 60, 50, 75, 60, 80, 70]
+  let shopifySalesColor = "#5b9bd5"
+
+  if (isLoading) {
+    shopifySalesValue = <div className="h-6 w-24 bg-white/20 animate-pulse rounded" />
+    shopifySalesChange = <div className="h-3.5 w-10 bg-white/15 animate-pulse rounded-full" />
+    shopifySalesBars = [15, 20, 25, 20, 15, 10, 15]
+  } else {
+    shopifySalesValue = fmtCurrency(shopifySales)
+    shopifySalesChange = "+8%"
+  }
+
+  // 4. Combined CR setup
+  let combinedCRValue: React.ReactNode = null
+  let combinedCRChange: React.ReactNode = null
+  let combinedCRBars = [50, 55, 60, 55, 65, 70, 68]
+  let combinedCRColor = "#a78bfa"
+
+  if (isLoading) {
+    combinedCRValue = <div className="h-6 w-24 bg-white/20 animate-pulse rounded" />
+    combinedCRChange = <div className="h-3.5 w-10 bg-white/15 animate-pulse rounded-full" />
+    combinedCRBars = [15, 20, 25, 20, 15, 10, 15]
+  } else if (tiktokError) {
+    combinedCRValue = `${combinedCR}%`
+    combinedCRChange = <span className="text-amber-400 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-full text-[10px] select-none">Shopify Only</span>
+  } else if (tiktok) {
+    combinedCRValue = `${combinedCR}%`
+    combinedCRChange = "+0.5%"
+  }
 
   return (
     <div
@@ -140,41 +232,48 @@ export function SalesOverviewCard({ shopify, tiktok }: SalesOverviewCardProps) {
 
       {/* Stat tiles */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {/* Total Revenue Tile */}
         <StatTile
           icon={<RevenueIcon className="h-4 w-4" />}
           label="Total Revenue"
-          value={totalRevenue !== null ? fmtCurrency(totalRevenue) : '—'}
-          change={isLoading ? 'Loading...' : '+12%'}
+          value={totalRevenueValue}
+          change={totalRevenueChange}
           positive={true}
-          chartColor="#8bc34a"
-          chartBars={isLoading ? [15, 20, 25, 20, 15, 10, 15] : [35, 55, 45, 70, 55, 85, 65]}
+          chartColor={totalRevenueColor}
+          chartBars={totalRevenueBars}
         />
+
+        {/* Shopify Sales Tile */}
         <StatTile
           icon={<ShopifyIcon className="h-4 w-4" />}
           label="Shopify Sales"
-          value={fmtCurrency(shopifySales)}
-          change="+8%"
+          value={shopifySalesValue}
+          change={shopifySalesChange}
           positive={true}
-          chartColor="#5b9bd5"
-          chartBars={[40, 60, 50, 75, 60, 80, 70]}
+          chartColor={shopifySalesColor}
+          chartBars={shopifySalesBars}
         />
+
+        {/* TikTok Sales Tile */}
         <StatTile
           icon={<TikTokIcon className="h-4 w-4" />}
           label="TikTok Sales"
-          value={tiktokSales !== null ? fmtCurrency(tiktokSales) : '—'}
-          change={isLoading ? 'Loading...' : '+15%'}
-          positive={true}
-          chartColor="#e09c4a"
-          chartBars={isLoading ? [15, 20, 25, 20, 15, 10, 15] : [30, 50, 40, 65, 50, 90, 75]}
+          value={tiktokSalesValue}
+          change={tiktokSalesChange}
+          positive={tiktokSalesPositive}
+          chartColor={tiktokSalesColor}
+          chartBars={tiktokSalesBars}
         />
+
+        {/* Combined CR Tile */}
         <StatTile
           icon={<CRIcon className="h-4 w-4" />}
           label="Combined CR"
-          value={`${combinedCR}%`}
-          change="+0.5%"
+          value={combinedCRValue}
+          change={combinedCRChange}
           positive={true}
-          chartColor="#a78bfa"
-          chartBars={[50, 55, 60, 55, 65, 70, 68]}
+          chartColor={combinedCRColor}
+          chartBars={combinedCRBars}
         />
       </div>
     </div>
