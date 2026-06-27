@@ -1,7 +1,7 @@
-import React, { useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import React, { Suspense, useState } from 'react'
+import { createFileRoute, defer, Await, useRouter } from '@tanstack/react-router'
 import { fetchShopifyData } from '#/lib/api'
-import type { ShopifyProduct, ProductStatus } from '#/lib/types'
+import type { ShopifyData, ShopifyProduct, ProductStatus } from '#/lib/types'
 import { cn } from '#/lib/utils'
 import {
   Package,
@@ -24,8 +24,8 @@ import {
 
 export const Route = createFileRoute('/shopify')({
   loader: async () => {
-    const shopify = await fetchShopifyData()
-    return { shopify }
+    const shopifyPromise = fetchShopifyData()
+    return { shopify: defer(shopifyPromise) }
   },
   component: ShopifyStorePage,
 })
@@ -214,9 +214,9 @@ function ProductRow({ product }: { product: ShopifyProduct }) {
 type SortKey = 'name' | 'price' | 'stock' | 'status'
 type FilterStatus = 'all' | ProductStatus
 
-function ShopifyStorePage() {
-  const { shopify } = Route.useLoaderData()
-  const { stats, products } = shopify
+function ShopifyStoreContent({ data, onRefresh }: { data: ShopifyData; onRefresh: () => void }) {
+  const { stats, products } = data
+  const router = useRouter()
 
   const [search, setSearch] = useState('')
   const [filterStatus, setFilterStatus] = useState<FilterStatus>('all')
@@ -286,7 +286,10 @@ function ShopifyStorePage() {
             <span className="h-1.5 w-1.5 rounded-full bg-[#8bc34a] animate-pulse" />
             Live
           </span>
-          <button className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 shadow-sm hover:bg-gray-50 transition-colors">
+          <button
+            onClick={onRefresh}
+            className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 shadow-sm hover:bg-gray-50 transition-colors"
+          >
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh
           </button>
@@ -467,5 +470,120 @@ function ShopifyStorePage() {
         )}
       </div>
     </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Skeleton
+// ---------------------------------------------------------------------------
+
+function ShopifySkeleton() {
+  return (
+    <div className="space-y-5 max-w-[1200px]">
+      {/* Header skeleton */}
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-2">
+          <div className="h-8 w-44 bg-gray-200/60 rounded-xl animate-pulse" />
+          <div className="h-4 w-64 bg-gray-200/40 rounded-lg animate-pulse" />
+        </div>
+        <div className="flex items-center gap-2 animate-pulse">
+          <div className="h-8 w-16 bg-gray-200/50 rounded-full" />
+          <div className="h-8 w-24 bg-gray-200/50 rounded-xl" />
+        </div>
+      </div>
+
+      {/* Stat cards skeleton */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div
+            key={i}
+            className="rounded-2xl border border-black/5 bg-white p-5 shadow-sm flex items-center gap-4 animate-pulse"
+            style={{ animationDelay: `${i * 50}ms` }}
+          >
+            <div className="h-12 w-12 shrink-0 rounded-xl bg-gray-200/50" />
+            <div className="flex-1 space-y-2 min-w-0">
+              <div className="h-3 w-20 bg-gray-200/60 rounded" />
+              <div className="h-6 w-12 bg-gray-200/80 rounded" />
+              <div className="h-2.5 w-24 bg-gray-200/40 rounded" />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Stock health bar skeleton */}
+      <div className="rounded-2xl border border-black/5 bg-white px-6 py-4 shadow-sm space-y-3 animate-pulse">
+        <div className="flex items-center justify-between">
+          <div className="h-4 w-28 bg-gray-200/60 rounded" />
+          <div className="flex gap-4">
+            <div className="h-3.5 w-16 bg-gray-200/40 rounded" />
+            <div className="h-3.5 w-16 bg-gray-200/40 rounded" />
+            <div className="h-3.5 w-16 bg-gray-200/40 rounded" />
+          </div>
+        </div>
+        <div className="h-3 w-full rounded-full bg-gray-100 animate-pulse" />
+        <div className="flex gap-4">
+          <div className="h-3 w-28 bg-gray-200/40 rounded" />
+          <div className="h-3 w-28 bg-gray-200/40 rounded" />
+          <div className="h-3 w-28 bg-gray-200/40 rounded" />
+        </div>
+      </div>
+
+      {/* Product table skeleton */}
+      <div className="rounded-2xl border border-black/5 bg-white shadow-sm overflow-hidden animate-pulse">
+        {/* Table toolbar skeleton */}
+        <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 px-6 py-4">
+          <div className="h-9 w-64 bg-gray-200/50 rounded-xl" />
+          <div className="flex gap-2">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div key={idx} className="h-7 w-16 bg-gray-200/40 rounded-full" />
+            ))}
+          </div>
+        </div>
+
+        {/* Table rows skeleton */}
+        <div className="divide-y divide-gray-100 px-6">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="py-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 w-1/4">
+                <div className="h-9 w-9 bg-gray-200/50 rounded-xl" />
+                <div className="flex-1 space-y-1.5">
+                  <div className="h-3.5 w-full bg-gray-200/70 rounded" />
+                  <div className="h-2.5 w-16 bg-gray-200/40 rounded" />
+                </div>
+              </div>
+              <div className="h-4 w-16 bg-gray-200/50 rounded" />
+              <div className="h-4 w-12 bg-gray-200/50 rounded" />
+              <div className="h-1.5 w-24 bg-gray-200/40 rounded-full" />
+              <div className="h-5 w-20 bg-gray-200/50 rounded-full" />
+              <div className="h-3 w-16 bg-gray-200/40 rounded animate-pulse" />
+              <div className="h-3 w-16 bg-[#8bc34a]/10 rounded" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Page wrapper — handles deferred loading
+// ---------------------------------------------------------------------------
+
+function ShopifyStorePage() {
+  const { shopify } = Route.useLoaderData()
+  const router = useRouter()
+
+  const handleRefresh = () => {
+    router.invalidate()
+  }
+
+  return (
+    <Suspense fallback={<ShopifySkeleton />}>
+      <Await promise={shopify} fallback={<ShopifySkeleton />}>
+        {(resolvedData: ShopifyData) => (
+          <ShopifyStoreContent data={resolvedData} onRefresh={handleRefresh} />
+        )}
+      </Await>
+    </Suspense>
   )
 }
