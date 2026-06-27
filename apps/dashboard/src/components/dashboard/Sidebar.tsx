@@ -53,7 +53,7 @@ function NavLink({ item }: { item: NavItem }) {
         'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-150',
         isActive
           ? 'bg-[#8bc34a] text-[#1c1f1c] shadow-sm'
-          : 'text-[#9ca89a] hover:bg-white/8 hover:text-white',
+          : 'text-[#5a6458] dark:text-[#9ca89a] hover:bg-black/5 dark:hover:bg-white/8 hover:text-gray-900 dark:hover:text-white',
       )}
     >
       <Icon className="h-4.5 w-4.5 shrink-0" />
@@ -66,13 +66,13 @@ export function Sidebar() {
   return (
     <aside className="cc-sidebar">
       {/* Logo */}
-      <div className="flex items-center gap-3 px-5 py-5 border-b border-white/6">
+      <div className="flex items-center gap-3 px-5 py-5 border-b border-black/5 dark:border-white/6">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#8bc34a]/20 border border-[#8bc34a]/30">
           <LayoutDashboard className="h-4.5 w-4.5 text-[#8bc34a]" />
         </div>
         <div className="leading-tight">
-          <p className="text-sm font-bold text-white leading-none">Command</p>
-          <p className="text-sm font-bold text-white leading-none">Center</p>
+          <p className="text-sm font-bold text-gray-900 dark:text-white leading-none">Command</p>
+          <p className="text-sm font-bold text-gray-900 dark:text-white leading-none">Center</p>
         </div>
       </div>
 
@@ -80,7 +80,7 @@ export function Sidebar() {
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
         {/* Management */}
         <div>
-          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-widest text-[#5a6458]">
+          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-widest text-[#7a8578] dark:text-[#5a6458]">
             Management
           </p>
           <div className="space-y-0.5">
@@ -92,7 +92,7 @@ export function Sidebar() {
 
         {/* Settings */}
         <div>
-          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-widest text-[#5a6458]">
+          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-widest text-[#7a8578] dark:text-[#5a6458]">
             Settings
           </p>
           <div className="space-y-0.5">
@@ -104,17 +104,17 @@ export function Sidebar() {
       </nav>
 
       {/* User footer */}
-      <div className="border-t border-white/6 px-3 py-4">
+      <div className="border-t border-black/5 dark:border-white/6 px-3 py-4">
         <div className="flex items-center gap-3 rounded-lg px-2 py-2">
           <div className="h-8 w-8 shrink-0 rounded-full bg-gradient-to-br from-[#8bc34a] to-[#5a9e1a] flex items-center justify-center text-xs font-bold text-white">
             AU
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-white truncate">Admin User</p>
-            <p className="text-[10px] text-[#5a6458] truncate">Main Store</p>
+            <p className="text-xs font-semibold text-gray-900 dark:text-white truncate">Admin User</p>
+            <p className="text-[10px] text-gray-500 dark:text-[#5a6458] truncate">Main Store</p>
           </div>
           <button
-            className="text-[#5a6458] hover:text-white transition-colors"
+            className="text-gray-500 hover:text-gray-950 dark:text-[#5a6458] dark:hover:text-white transition-colors"
             title="Log out"
           >
             <LogOut className="h-4 w-4" />

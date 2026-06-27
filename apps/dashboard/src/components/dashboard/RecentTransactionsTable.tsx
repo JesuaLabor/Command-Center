@@ -31,10 +31,10 @@ interface Transaction {
 }
 
 const statusStyles: Record<TxStatus, string> = {
-  Completed: 'bg-[#8bc34a]/15 text-[#5a9e1a] border-[#8bc34a]/30',
-  Processing: 'bg-[#5b9bd5]/15 text-[#3a7abf] border-[#5b9bd5]/30',
-  Pending: 'bg-amber-50 text-amber-700 border-amber-200',
-  Refunded: 'bg-red-50 text-red-600 border-red-200',
+  Completed: 'bg-[#8bc34a]/15 text-[#5a9e1a] dark:text-[#8bc34a] border-[#8bc34a]/30',
+  Processing: 'bg-[#5b9bd5]/15 text-[#3a7abf] dark:text-[#5b9bd5] border-[#5b9bd5]/30',
+  Pending: 'bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900/30',
+  Refunded: 'bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400 border-red-200 dark:border-red-900/30',
 }
 
 function deriveTransactions(products: ShopifyProduct[]): Transaction[] {
@@ -57,10 +57,10 @@ export function RecentTransactionsTable({ products = [] }: RecentTransactionsTab
   const transactions = deriveTransactions(products)
 
   return (
-    <div className="rounded-2xl border border-black/5 bg-white shadow-sm animate-fade-in-up overflow-hidden">
+    <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-white dark:bg-[#1c1f1c] shadow-sm animate-fade-in-up overflow-hidden transition-colors">
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-        <h2 className="text-base font-semibold text-gray-800">Recent Transactions</h2>
+      <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-white/5">
+        <h2 className="text-base font-semibold text-gray-800 dark:text-gray-100">Recent Transactions</h2>
         <button className="text-sm font-semibold text-[#8bc34a] hover:text-[#7aad3a] transition-colors">
           View All History
         </button>
@@ -70,12 +70,12 @@ export function RecentTransactionsTable({ products = [] }: RecentTransactionsTab
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-100">
+            <tr className="border-b border-gray-100 dark:border-white/5">
               {['Platform', 'Order ID', 'Date', 'Amount', 'Status', 'Actions'].map(
                 (col) => (
                   <th
                     key={col}
-                    className="px-6 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-gray-400"
+                    className="px-6 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500"
                   >
                     {col}
                   </th>
@@ -83,21 +83,21 @@ export function RecentTransactionsTable({ products = [] }: RecentTransactionsTab
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody className="divide-y divide-gray-50 dark:divide-white/5">
             {transactions.map((tx, i) => (
               <tr
                 key={i}
-                className="group hover:bg-gray-50/60 transition-colors"
+                className="group hover:bg-gray-50/60 dark:hover:bg-white/5 transition-colors"
               >
                 {/* Platform */}
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-2.5">
                     <div
-                      className={cn(
+                       className={cn(
                         'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg',
                         tx.platform === 'Shopify'
                           ? 'bg-[#8bc34a]/15 text-[#5a9e1a]'
-                          : 'bg-gray-100 text-gray-600',
+                          : 'bg-gray-100 dark:bg-gray-850 text-gray-600 dark:text-gray-400',
                       )}
                     >
                       {tx.platform === 'Shopify' ? (
@@ -106,18 +106,18 @@ export function RecentTransactionsTable({ products = [] }: RecentTransactionsTab
                         <TikTokIcon className="h-3.5 w-3.5" />
                       )}
                     </div>
-                    <span className="font-medium text-gray-700">{tx.platform}</span>
+                    <span className="font-medium text-gray-700 dark:text-gray-300">{tx.platform}</span>
                   </div>
                 </td>
 
                 {/* Order ID */}
-                <td className="px-6 py-4 text-gray-500 font-mono text-xs">{tx.orderId}</td>
+                <td className="px-6 py-4 text-gray-500 dark:text-gray-400 font-mono text-xs">{tx.orderId}</td>
 
                 {/* Date */}
-                <td className="px-6 py-4 text-gray-500 text-xs">{tx.date}</td>
+                <td className="px-6 py-4 text-gray-500 dark:text-gray-400 text-xs">{tx.date}</td>
 
                 {/* Amount */}
-                <td className="px-6 py-4 font-semibold text-gray-800">
+                <td className="px-6 py-4 font-semibold text-gray-800 dark:text-gray-200">
                   ${tx.amount.toFixed(2)}
                 </td>
 
@@ -137,13 +137,13 @@ export function RecentTransactionsTable({ products = [] }: RecentTransactionsTab
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-2">
                     <button
-                      className="flex h-7 w-7 items-center justify-center rounded-lg text-[#5b9bd5] hover:bg-[#5b9bd5]/10 transition-colors"
+                      className="flex h-7 w-7 items-center justify-center rounded-lg text-[#5b9bd5] hover:bg-[#5b9bd5]/10 dark:hover:bg-[#5b9bd5]/20 transition-colors"
                       title="View"
                     >
                       <Eye className="h-4 w-4" />
                     </button>
                     <button
-                      className="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 transition-colors"
+                      className="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                       title="Print"
                     >
                       <Printer className="h-4 w-4" />

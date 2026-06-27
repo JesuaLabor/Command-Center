@@ -24,10 +24,10 @@ export function SalesTrendsCard({ tiktok, tiktokError, isLoading: isLoadingProp 
   )
 
   return (
-    <div className="rounded-2xl border border-black/5 bg-white p-5 shadow-sm animate-fade-in-up flex flex-col">
+    <div className="rounded-2xl border border-black/5 dark:border-white/5 bg-white dark:bg-[#1c1f1c] p-5 shadow-sm animate-fade-in-up flex flex-col transition-colors">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-base font-semibold text-gray-800">Sales Trends</h2>
-        <span className="rounded-full border border-gray-200 px-2.5 py-0.5 text-xs font-medium text-gray-500">
+        <h2 className="text-base font-semibold text-gray-800 dark:text-gray-100">Sales Trends</h2>
+        <span className="rounded-full border border-gray-200 dark:border-white/10 px-2.5 py-0.5 text-xs font-medium text-gray-500 dark:text-gray-400 bg-white dark:bg-[#2a2e2a]">
           Last 7 Days
         </span>
       </div>
@@ -39,7 +39,7 @@ export function SalesTrendsCard({ tiktok, tiktokError, isLoading: isLoadingProp 
             {[45, 65, 55, 80, 60, 95, 75].map((height, i) => (
               <div key={i} className="flex flex-1 flex-col items-center">
                 <div
-                  className="w-full rounded-t-sm bg-gray-200"
+                  className="w-full rounded-t-sm bg-gray-200 dark:bg-slate-800"
                   style={{
                     height: `${height}%`,
                   }}
@@ -82,7 +82,7 @@ export function SalesTrendsCard({ tiktok, tiktokError, isLoading: isLoadingProp 
         {/* Day labels */}
         <div className="flex justify-between mt-2 px-0.5">
           {days.map((day) => (
-            <span key={day} className="flex-1 text-center text-[10px] font-medium text-gray-400">
+            <span key={day} className="flex-1 text-center text-[10px] font-medium text-gray-400 dark:text-gray-500">
               {day}
             </span>
           ))}
@@ -90,19 +90,19 @@ export function SalesTrendsCard({ tiktok, tiktokError, isLoading: isLoadingProp 
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-4 mt-3 pt-3 border-t border-gray-100">
+      <div className="flex items-center gap-4 mt-3 pt-3 border-t border-gray-100 dark:border-white/5">
         <div className="flex items-center gap-1.5">
           <span className="h-2 w-4 rounded-sm bg-[#8bc34a]" />
-          <span className="text-[10px] text-gray-500">Shopify</span>
+          <span className="text-[10px] text-gray-500 dark:text-gray-400">Shopify</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className={`h-2 w-4 rounded-sm ${tiktokError ? 'bg-red-400' : 'bg-[#e09c4a]'}`} />
           {isLoading ? (
-            <span className="h-3.5 w-16 bg-gray-100 rounded animate-pulse" />
+            <span className="h-3.5 w-16 bg-gray-100 dark:bg-slate-800 rounded animate-pulse" />
           ) : tiktokError ? (
-            <span className="text-[10px] text-red-500 font-semibold bg-red-50 px-1.5 py-0.5 rounded select-none">TikTok Offline</span>
+            <span className="text-[10px] text-red-500 dark:text-red-400 font-semibold bg-red-50 dark:bg-red-950/20 px-1.5 py-0.5 rounded select-none">TikTok Offline</span>
           ) : (
-            <span className="text-[10px] text-gray-500">TikTok</span>
+            <span className="text-[10px] text-gray-500 dark:text-gray-400">TikTok</span>
           )}
         </div>
       </div>

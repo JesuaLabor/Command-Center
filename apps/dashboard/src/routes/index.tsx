@@ -102,7 +102,7 @@ function MidRowSkeleton() {
       {[0, 1, 2].map((i) => (
         <div
           key={i}
-          className="h-56 rounded-2xl border border-black/5 bg-white shadow-sm animate-pulse"
+          className="h-56 rounded-2xl border border-black/5 dark:border-white/5 bg-white dark:bg-[#1c1f1c] shadow-sm animate-pulse"
         />
       ))}
     </div>

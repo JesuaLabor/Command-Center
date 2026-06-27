@@ -46,14 +46,14 @@ function StatTile({
   const isPlain = typeof change === 'string' || typeof change === 'number'
 
   return (
-    <div className="relative flex flex-col justify-between rounded-xl border border-white/10 bg-white/8 p-4 backdrop-blur-sm hover:bg-white/12 transition-all duration-200 min-w-0 animate-fade-in-up">
+    <div className="relative flex flex-col justify-between rounded-xl border border-gray-200/80 dark:border-white/10 bg-white/70 dark:bg-white/8 p-4 backdrop-blur-sm hover:bg-white/90 dark:hover:bg-white/12 shadow-sm dark:shadow-none transition-all duration-200 min-w-0 animate-fade-in-up">
       {/* Change badge */}
       {change && (
         <div className="absolute right-3 top-3">
           {isPlain ? (
             <div
               className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                positive ? 'bg-[#8bc34a]/20 text-[#8bc34a]' : 'bg-red-400/20 text-red-400'
+                positive ? 'bg-[#8bc34a]/20 text-[#8bc34a]' : 'bg-red-400/10 dark:bg-red-400/20 text-red-600 dark:text-red-400'
               }`}
             >
               {change}
@@ -66,13 +66,13 @@ function StatTile({
 
       {/* Icon + Label */}
       <div className="flex items-center gap-2 mb-3">
-        <span className="text-white/60">{icon}</span>
-        <span className="text-xs font-medium text-white/60 truncate">{label}</span>
+        <span className="text-gray-500 dark:text-white/60">{icon}</span>
+        <span className="text-xs font-medium text-gray-500 dark:text-white/60 truncate">{label}</span>
       </div>
 
       {/* Value + chart */}
       <div className="flex items-end justify-between gap-2">
-        <div className="text-2xl font-bold text-white tracking-tight leading-none">
+        <div className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight leading-none">
           {value}
         </div>
         <MiniBarChart color={chartColor} bars={chartBars} />
@@ -147,12 +147,12 @@ export function SalesOverviewCard({
   let totalRevenueColor = "#8bc34a"
 
   if (isLoading) {
-    totalRevenueValue = <div className="h-6 w-24 bg-white/20 animate-pulse rounded" />
-    totalRevenueChange = <div className="h-3.5 w-10 bg-white/15 animate-pulse rounded-full" />
+    totalRevenueValue = <div className="h-6 w-24 bg-black/10 dark:bg-white/20 animate-pulse rounded" />
+    totalRevenueChange = <div className="h-3.5 w-10 bg-black/5 dark:bg-white/15 animate-pulse rounded-full" />
     totalRevenueBars = [15, 20, 25, 20, 15, 10, 15]
   } else if (tiktokError) {
     totalRevenueValue = fmtCurrency(shopifySales)
-    totalRevenueChange = <span className="text-amber-400 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-full text-[10px] select-none">Shopify Only</span>
+    totalRevenueChange = <span className="text-amber-700 dark:text-amber-400 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-full text-[10px] select-none">Shopify Only</span>
     totalRevenueBars = [40, 60, 50, 75, 60, 80, 70]
   } else if (tiktok) {
     const tiktokSales = shopifySales * 0.635
@@ -169,15 +169,15 @@ export function SalesOverviewCard({
   let tiktokSalesPositive = true
 
   if (isLoading) {
-    tiktokSalesValue = <div className="h-6 w-24 bg-white/20 animate-pulse rounded" />
-    tiktokSalesChange = <div className="h-3.5 w-10 bg-white/15 animate-pulse rounded-full" />
+    tiktokSalesValue = <div className="h-6 w-24 bg-black/10 dark:bg-white/20 animate-pulse rounded" />
+    tiktokSalesChange = <div className="h-3.5 w-10 bg-black/5 dark:bg-white/15 animate-pulse rounded-full" />
     tiktokSalesBars = [15, 20, 25, 20, 15, 10, 15]
   } else if (tiktokError) {
-    tiktokSalesValue = <span className="text-red-400 text-xl font-bold select-none">Offline</span>
+    tiktokSalesValue = <span className="text-red-600 dark:text-red-400 text-xl font-bold select-none">Offline</span>
     tiktokSalesChange = onTikTokRetry ? (
       <button
         onClick={onTikTokRetry}
-        className="flex items-center gap-1 hover:text-white transition-colors bg-red-400/20 text-red-300 hover:bg-red-400/30 px-2.5 py-0.5 rounded-full text-[10px] cursor-pointer"
+        className="flex items-center gap-1 hover:text-gray-900 dark:hover:text-white transition-colors bg-red-100 dark:bg-red-400/20 text-red-700 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-400/30 px-2.5 py-0.5 rounded-full text-[10px] cursor-pointer"
       >
         <RefreshCw className="h-2.5 w-2.5" /> Retry
       </button>
@@ -199,8 +199,8 @@ export function SalesOverviewCard({
   let shopifySalesColor = "#5b9bd5"
 
   if (isLoading) {
-    shopifySalesValue = <div className="h-6 w-24 bg-white/20 animate-pulse rounded" />
-    shopifySalesChange = <div className="h-3.5 w-10 bg-white/15 animate-pulse rounded-full" />
+    shopifySalesValue = <div className="h-6 w-24 bg-black/10 dark:bg-white/20 animate-pulse rounded" />
+    shopifySalesChange = <div className="h-3.5 w-10 bg-black/5 dark:bg-white/15 animate-pulse rounded-full" />
     shopifySalesBars = [15, 20, 25, 20, 15, 10, 15]
   } else {
     shopifySalesValue = fmtCurrency(shopifySales)
@@ -214,12 +214,12 @@ export function SalesOverviewCard({
   let combinedCRColor = "#a78bfa"
 
   if (isLoading) {
-    combinedCRValue = <div className="h-6 w-24 bg-white/20 animate-pulse rounded" />
-    combinedCRChange = <div className="h-3.5 w-10 bg-white/15 animate-pulse rounded-full" />
+    combinedCRValue = <div className="h-6 w-24 bg-black/10 dark:bg-white/20 animate-pulse rounded" />
+    combinedCRChange = <div className="h-3.5 w-10 bg-black/5 dark:bg-white/15 animate-pulse rounded-full" />
     combinedCRBars = [15, 20, 25, 20, 15, 10, 15]
   } else if (tiktokError) {
     combinedCRValue = `${combinedCR}%`
-    combinedCRChange = <span className="text-amber-400 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-full text-[10px] select-none">Shopify Only</span>
+    combinedCRChange = <span className="text-amber-700 dark:text-amber-400 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-full text-[10px] select-none">Shopify Only</span>
   } else if (tiktok) {
     combinedCRValue = `${combinedCR}%`
     combinedCRChange = "+0.5%"
@@ -227,15 +227,12 @@ export function SalesOverviewCard({
 
   return (
     <div
-      className="rounded-2xl p-6 animate-fade-in-up"
-      style={{
-        background: 'linear-gradient(135deg, #2d3520 0%, #1e2714 40%, #141a0e 100%)',
-      }}
+      className="rounded-2xl p-6 animate-fade-in-up bg-gradient-to-br from-[#edf2e8] via-[#e2ecd9] to-[#d2dec8] dark:from-[#2d3520] dark:via-[#1e2714] dark:to-[#141a0e] border border-[#d2dfc9] dark:border-white/10 transition-colors"
     >
       {/* Header */}
       <div className="mb-5">
-        <h1 className="text-2xl font-bold text-white">Sales Overview</h1>
-        <p className="mt-1 text-sm text-white/50">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Sales Overview</h1>
+        <p className="mt-1 text-sm text-gray-500 dark:text-white/50">
           Monitor real-time sales performance across Shopify and TikTok Shop.
         </p>
       </div>
