@@ -4,12 +4,22 @@ import type { TikTokData } from '#/lib/types'
 interface RevenueSourceCardProps {
   shopify?: ShopifyData
   tiktok?: TikTokData
+  tiktokError?: Error | null
 }
 
-export function RevenueSourceCard({ shopify }: RevenueSourceCardProps) {
-  // Shopify ~61%, TikTok ~39% based on design
-  const shopifyPct = 61
-  const tiktokPct = 39
+export function RevenueSourceCard({ shopify, tiktok, tiktokError }: RevenueSourceCardProps) {
+  const isLoading = !tiktok && !tiktokError
+
+  let shopifyPct = 61
+  let tiktokPct = 39
+
+  if (tiktokError) {
+    shopifyPct = 100
+    tiktokPct = 0
+  } else if (isLoading) {
+    shopifyPct = 61
+    tiktokPct = 39
+  }
 
   // SVG donut params
   const cx = 60
@@ -20,7 +30,37 @@ export function RevenueSourceCard({ shopify }: RevenueSourceCardProps) {
 
   const shopifyDash = (shopifyPct / 100) * circumference
   const tiktokDash = (tiktokPct / 100) * circumference
-  const gap = 3
+  const gap = tiktokPct > 0 ? 3 : 0
+
+  if (isLoading) {
+    return (
+      <div className="rounded-2xl border border-black/5 bg-white p-5 shadow-sm animate-fade-in-up">
+        <h2 className="text-base font-semibold text-gray-800 mb-4">Revenue Source</h2>
+        <div className="flex items-center gap-6">
+          {/* Donut skeleton */}
+          <div className="relative shrink-0 flex items-center justify-center h-[120px] w-[120px]">
+            <div className="h-24 w-24 rounded-full border-[12px] border-gray-100 animate-pulse flex items-center justify-center">
+              <div className="flex flex-col items-center">
+                <div className="h-4 w-10 bg-gray-200 rounded animate-pulse" />
+                <div className="h-2.5 w-12 bg-gray-150 rounded animate-pulse mt-1" />
+              </div>
+            </div>
+          </div>
+          {/* Legend skeleton */}
+          <div className="flex flex-col gap-3 flex-1">
+            <div className="flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#8bc34a] shrink-0" />
+              <div className="h-4 w-20 bg-gray-150 rounded animate-pulse" />
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-gray-200 shrink-0 animate-pulse" />
+              <div className="h-4 w-24 bg-gray-150 rounded animate-pulse" />
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="rounded-2xl border border-black/5 bg-white p-5 shadow-sm animate-fade-in-up">
@@ -40,18 +80,20 @@ export function RevenueSourceCard({ shopify }: RevenueSourceCardProps) {
               strokeWidth={strokeWidth}
             />
             {/* TikTok segment (drawn first, starts at top) */}
-            <circle
-              cx={cx}
-              cy={cy}
-              r={r}
-              fill="none"
-              stroke="#5b9bd5"
-              strokeWidth={strokeWidth}
-              strokeDasharray={`${tiktokDash - gap} ${circumference - tiktokDash + gap}`}
-              strokeDashoffset={circumference * 0.25}
-              strokeLinecap="round"
-              style={{ transition: 'stroke-dasharray 0.6s ease' }}
-            />
+            {tiktokPct > 0 && (
+              <circle
+                cx={cx}
+                cy={cy}
+                r={r}
+                fill="none"
+                stroke="#5b9bd5"
+                strokeWidth={strokeWidth}
+                strokeDasharray={`${tiktokDash - gap} ${circumference - tiktokDash + gap}`}
+                strokeDashoffset={circumference * 0.25}
+                strokeLinecap="round"
+                style={{ transition: 'stroke-dasharray 0.6s ease' }}
+              />
+            )}
             {/* Shopify segment */}
             <circle
               cx={cx}
@@ -85,10 +127,14 @@ export function RevenueSourceCard({ shopify }: RevenueSourceCardProps) {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#5b9bd5] shrink-0" />
+            <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${tiktokError ? 'bg-red-400' : 'bg-[#5b9bd5]'}`} />
             <div>
-              <span className="text-xs font-medium text-gray-600">TikTok Shop</span>
-              <span className="ml-1.5 text-sm font-bold text-gray-800">{tiktokPct}%</span>
+              <span className={`text-xs font-medium ${tiktokError ? 'text-gray-400' : 'text-gray-600'}`}>TikTok Shop</span>
+              {tiktokError ? (
+                <span className="ml-1.5 text-xs font-semibold text-red-500 bg-red-50 px-1.5 py-0.5 rounded select-none">Offline</span>
+              ) : (
+                <span className="ml-1.5 text-sm font-bold text-gray-800">{tiktokPct}%</span>
+              )}
             </div>
           </div>
         </div>

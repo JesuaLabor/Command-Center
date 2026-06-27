@@ -153,11 +153,37 @@ function DashboardPage() {
       </TikTokErrorBoundary>
 
       {/* ---- Mid row: Revenue Source · Sales Trends · Sales Insights ---- */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <RevenueSourceCard shopify={shopify} />
-        <SalesTrendsCard />
-        <SalesInsightsCard />
-      </div>
+      <TikTokErrorBoundary
+        onRetry={handleTikTokRetry}
+        retryKey={retryKey}
+        fallback={
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <RevenueSourceCard shopify={shopify} tiktokError={new Error('TikTok API error')} />
+            <SalesTrendsCard tiktokError={new Error('TikTok API error')} />
+            <SalesInsightsCard tiktokError={new Error('TikTok API error')} />
+          </div>
+        }
+      >
+        <Suspense
+          fallback={
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <RevenueSourceCard shopify={shopify} />
+              <SalesTrendsCard />
+              <SalesInsightsCard />
+            </div>
+          }
+        >
+          <Await promise={tiktok}>
+            {(tikTokData: TikTokData) => (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <RevenueSourceCard shopify={shopify} tiktok={tikTokData} />
+                <SalesTrendsCard tiktok={tikTokData} />
+                <SalesInsightsCard tiktok={tikTokData} />
+              </div>
+            )}
+          </Await>
+        </Suspense>
+      </TikTokErrorBoundary>
 
       {/* ---- Recent Transactions ---- */}
       <RecentTransactionsTable products={shopify.products} />

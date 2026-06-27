@@ -43,16 +43,26 @@ function StatTile({
   chartColor,
   chartBars,
 }: StatTileProps) {
+  const isPlain = typeof change === 'string' || typeof change === 'number'
+
   return (
     <div className="relative flex flex-col justify-between rounded-xl border border-white/10 bg-white/8 p-4 backdrop-blur-sm hover:bg-white/12 transition-all duration-200 min-w-0 animate-fade-in-up">
       {/* Change badge */}
-      <div
-        className={`absolute right-3 top-3 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-          positive ? 'bg-[#8bc34a]/20 text-[#8bc34a]' : 'bg-red-400/20 text-red-400'
-        }`}
-      >
-        {change}
-      </div>
+      {change && (
+        <div className="absolute right-3 top-3">
+          {isPlain ? (
+            <div
+              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                positive ? 'bg-[#8bc34a]/20 text-[#8bc34a]' : 'bg-red-400/20 text-red-400'
+              }`}
+            >
+              {change}
+            </div>
+          ) : (
+            change
+          )}
+        </div>
+      )}
 
       {/* Icon + Label */}
       <div className="flex items-center gap-2 mb-3">
